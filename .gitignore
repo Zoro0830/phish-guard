@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.env
+.venv/
+
+# Node / Chrome
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
