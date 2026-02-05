@@ -139,3 +139,14 @@ It is not a replacement for professional security software.
 ## 📄 License
 
 MIT License
+
+## 📸 Demo Screenshots
+
+### Legitimate Website Detection
+![Legitimate Site](screenshots/legitimate-site.png)
+
+### Phishing Website Detection
+![Phishing Site](screenshots/phishing-site.png)
+
+### Explainable Reasons & Confidence
+![Explanation](screenshots/explanation.png)
