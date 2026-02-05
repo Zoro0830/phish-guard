@@ -78,6 +78,17 @@ This makes the system suitable for:
 - SOC / AppSec demonstrations
 
 ---
+## 📸 Demo Screenshots
+
+### Legitimate Website Detection
+![Legitimate Site](screenshots/legitimate-site.png)
+
+### Phishing Website Detection
+![Phishing Site](screenshots/phishing-site.png)
+
+### Explainable Reasons & Confidence
+![Explanation](screenshots/explanation.png)
+---
 
 ## 🧩 Architecture Overview
 ```
@@ -134,19 +145,9 @@ The backend is only used for AI conflict resolution.
 Phish Guard is an educational and research project.  
 It is not a replacement for professional security software.
 
+
 ---
 
 ## 📄 License
 
 MIT License
-
-## 📸 Demo Screenshots
-
-### Legitimate Website Detection
-![Legitimate Site](screenshots/legitimate-site.png)
-
-### Phishing Website Detection
-![Phishing Site](screenshots/phishing-site.png)
-
-### Explainable Reasons & Confidence
-![Explanation](screenshots/explanation.png)
