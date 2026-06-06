@@ -1,153 +1,164 @@
-# Phish Guard 🛡️  
-**Explainable Phishing Detection with AI-Assisted Reasoning**
+# 🛡️ Phish Guard
 
-Phish Guard is a **Chrome Extension–based phishing detection system** that focuses on **explainability, context awareness, and responsible use of AI**.
+> Explainable phishing detection Chrome extension with AI-assisted reasoning.
 
-Unlike traditional phishing detectors that rely on blacklists or opaque machine-learning models, Phish Guard uses **deterministic security rules** to detect phishing signals and leverages **AI only to resolve ambiguous cases**, not to blindly decide outcomes.
-
-This project is designed as a **security engineering and AppSec learning project**, not a marketing demo.
+Phish Guard analyzes web pages in real time and tells you whether a site looks **legitimate**, **suspicious**, or **likely phishing** — with clear reasons for every decision.
 
 ---
 
-## 🔍 Problem Statement
+## Screenshots
 
-Most phishing detection tools suffer from one or more of the following problems:
-- Black-box AI decisions with no explanations
-- High false positives on legitimate websites
-- Over-reliance on URL reputation or blocklists
-- No transparency for users or analysts
-
-Phish Guard addresses these issues by making **every decision explainable** and **auditable**.
+| ✅ Legitimate | ⚠️ Suspicious | 🚨 Phishing |
+|---|---|---|
+| ![Legitimate](screenshots/legitimate-site.png) | ![Suspicious](screenshots/suspicious-site.png) | ![Phishing](screenshots/phishing-site.png) |
+| instagram.com | juice-shop.herokuapp.com | phishing-test.html |
 
 ---
 
-## 🧠 How Phish Guard Works
+## How It Works
 
-Phish Guard uses a **three-layer reasoning model**:
-
-### 1️⃣ Rule-Based Signal Detection
-The extension analyzes the current webpage and extracts security-relevant signals such as:
-- Presence of password input fields
-- Authentication-related forms
-- Excessive inline JavaScript usage
-- External or insecure form submission destinations
-
-Each signal is:
-- Deterministic
-- Explainable
-- Logged as human-readable reasoning
+1. **content.js** is injected into every page and collects signals: password fields, forms, inline scripts, and form action URLs.
+2. **service_worker.js** receives the signals and passes them to the rules engine.
+3. **rules.js** scores the page based on those signals and produces a verdict.
+4. If the verdict is ambiguous and the domain is trusted, the result is escalated to the **Flask AI backend** which uses **Llama 3 (via Groq)** for a final opinion.
+5. **popup.js** displays the verdict, risk score, confidence, threat bar, and per-signal explanations.
 
 ---
 
-### 2️⃣ Brand Impersonation Detection
-Phish Guard detects phishing attempts that impersonate well-known brands by identifying:
-- Brand names appearing in URLs or page context
-- Mismatch between claimed brand and actual domain
-- Form actions submitting credentials to unrelated domains
+## Project Structure
 
-This layer helps catch **real-world phishing pages**, not just generic scams.
-
----
-
-### 3️⃣ AI-Assisted Conflict Resolution (Advisory Only)
-When rule-based analysis produces **ambiguous results** (e.g., legitimate login pages that resemble phishing patterns), Phish Guard:
-- Sends structured signals to an AI reasoning backend
-- Asks the AI to **compare patterns**, not decide verdicts
-- Uses AI feedback only to **resolve conflicts**
-
-⚠️ **AI never directly determines whether a page is phishing.**  
-Final decisions always remain rule-controlled.
-
----
-
-## ✅ Verdict System
-
-Each scan produces:
-
-- **Verdict**
-  - Likely Legitimate
-  - Suspicious
-  - Likely Phishing
-- **Risk Score**
-- **Confidence Level**
-- **Clear, human-readable reasons**
-
-This makes the system suitable for:
-- End users
-- Security learners
-- SOC / AppSec demonstrations
-
----
-## 📸 Demo Screenshots
-
-### Legitimate Website Detection
-![Legitimate Site](screenshots/legitimate-site.png)
-
-### Phishing Website Detection
-![Phishing Site](screenshots/phishing-site.png)
-
-### Explainable Reasons & Confidence
-![Explanation](screenshots/explanation.png)
----
-
-## 🧩 Architecture Overview
 ```
-phish-guard/
-├── chrome-extension/
-│ ├── content/ → Collects page data
-│ ├── background/ → Rules and logic
-│ ├── popup/ → User interface
-│ └── assets/ → Icons
-│
+Phish Guard/
 ├── backend/
-│ └── app.py → AI reasoning (optional)
+│   ├── app.py              # Flask API — AI review endpoint
+│   └── requirements.txt
+└── chrome-extension/
+    ├── assets/
+│   │   ├── icon16.png
+│   │   ├── icon48.png
+│   │   └── icon128.png
+    ├── background/
+    │   ├── rules.js         # Scoring & verdict logic
+    │   └── service_worker.js
+    ├── content/
+    │   └── content.js       # Page signal collector
+    ├── popup/
+    │   ├── popup.html
+    │   ├── popup.css
+    │   └── popup.js
+    ├── utils/
+    │   ├── brandRules.js
+    │   ├── brandUtils.js
+    │   └── urlUtils.js
+    └── manifest.json
 ```
----
-
-## 🛠️ Tech Stack
-
-- **JavaScript** — Chrome Extension (Manifest V3)
-- **Python** — Flask backend
-- **Groq LLM API** — AI reasoning (advisory only)
-- **HTML / CSS** — Extension UI
 
 ---
 
-## 🚀 Installation & Usage
+## Getting Started
 
-### 🔹 Chrome Extension
-1. Clone this repository
-2. Open `chrome://extensions`
-3. Enable **Developer Mode**
-4. Click **Load unpacked**
-5. Select the `chrome-extension/` directory
-6. Open any webpage and click **Scan Current Page**
+### Prerequisites
+
+- Python 3.9+
+- Google Chrome
+- A free [Groq API key](https://console.groq.com)
 
 ---
 
-### 🔹 Backend (Optional – AI Reasoning)
+### Step 1 — Run the Backend
 
 ```bash
 cd backend
-pip install flask flask-cors groq
+pip install -r requirements.txt
+```
+
+Set your Groq API key:
+
+**Windows (PowerShell)**
+```powershell
+$env:GROQ_API_KEY="your_key_here"
 python app.py
+```
 
+**Mac / Linux**
+```bash
+export GROQ_API_KEY="your_key_here"
+python app.py
+```
 
----
-
-export GROQ_API_KEY=your_api_key_here
-
-The extension works without the backend.
-The backend is only used for AI conflict resolution.
-
-## ⚠️ Disclaimer
-
-Phish Guard is an educational and research project.  
-It is not a replacement for professional security software.
-
+The server runs at `http://localhost:5000`. Keep this terminal open while using the extension.
 
 ---
 
-## 📄 License
+### Step 2 — Load the Chrome Extension
 
-MIT License
+1. Open Chrome and go to `chrome://extensions`
+2. Enable **Developer mode** (top right toggle)
+3. Click **Load unpacked**
+4. Select the `chrome-extension/` folder
+5. The Phish Guard shield icon will appear in your toolbar
+
+---
+
+### Step 3 — Test It
+
+1. Visit any website (e.g. `instagram.com`, `juice-shop.herokuapp.com`)
+2. Click the **Phish Guard** icon in Chrome
+3. Click **Scan Current Page**
+4. View the verdict, score, and reasons
+
+---
+
+## Scoring Logic
+
+| Signal | Severity | Score |
+|--------|----------|-------|
+| Password field on untrusted domain | HIGH | +15 |
+| Login form on untrusted domain | HIGH | +10 |
+| Excessive inline JavaScript | MEDIUM | +5 |
+| Brand impersonation detected | CRITICAL | +20 |
+
+| Total Score | Verdict |
+|-------------|---------|
+| 0 – 14 | ✅ Likely Legitimate |
+| 15 – 29 | ⚠️ Suspicious |
+| 30+ | 🚨 Likely Phishing |
+
+---
+
+## AI Escalation
+
+The Flask backend is only called when **all three** conditions are met:
+
+- Verdict is not "Likely Legitimate"
+- Domain is in the trusted list
+- Confidence score is below 0.6
+
+This avoids unnecessary API calls on clear-cut cases.
+
+The AI model used is **Llama 3 70B** via the Groq API.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Chrome Extension | Manifest V3, Vanilla JS |
+| Background logic | Service Worker |
+| AI Backend | Python, Flask, Groq SDK |
+| AI Model | Llama 3 70B (via Groq) |
+
+---
+
+## Known Limitations
+
+- The Flask backend must be running locally for AI review to work.
+- Trusted domain list is small — large sites like Amazon, LinkedIn, Twitter are not yet included.
+- `brandRules.js`, `brandUtils.js`, and `urlUtils.js` are currently stubs.
+
+---
+
+## License
+
+MIT

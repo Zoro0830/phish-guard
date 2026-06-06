@@ -19,11 +19,11 @@
   },
 
   "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["content/content.js"]
-    }
-  ],
+  {
+    "matches": ["http://*/*", "https://*/*", "file:///*"],
+    "js": ["content/content.js"]
+  }
+],
 
   "action": {
     "default_popup": "popup/popup.html",
